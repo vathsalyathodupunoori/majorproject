@@ -1,0 +1,50 @@
+from flask import Flask, request, jsonify, send_file, render_template
+import cv2
+import numpy as np
+import os
+from werkzeug.utils import secure_filename
+from yoloDetection import detectObject
+
+app = Flask(__name__)
+UPLOAD_FOLDER = 'uploads'
+PROCESSED_FOLDER = 'processed'
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(PROCESSED_FOLDER, exist_ok=True)
+
+# Load YOLO model
+class_labels = open('yolov2model/yolov2-labels').read().strip().split('\n')
+cnn_model = cv2.dnn.readNetFromDarknet('yolov2model/yolov2.cfg', 'yolov2model/yolov2.weights')
+cnn_layer_names = [cnn_model.getLayerNames()[i[0] - 1] for i in cnn_model.getUnconnectedOutLayers()]
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/upload', methods=['POST'])
+def upload_image():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file part'})
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'error': 'No selected file'})
+    
+    filename = secure_filename(file.filename)
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    file.save(filepath)
+    
+    processed_img = detect_pedestrians(filepath)
+    processed_path = os.path.join(PROCESSED_FOLDER, filename)
+    cv2.imwrite(processed_path, processed_img)
+    
+    return send_file(processed_path, mimetype='image/png')
+
+
+def detect_pedestrians(image_path):
+    label_colors = np.random.randint(0, 255, size=(len(class_labels), 3), dtype='uint8')
+    image = cv2.imread(image_path)
+    image_height, image_width = image.shape[:2]
+    image, _, _, _, _ = detectObject(cnn_model, cnn_layer_names, image_height, image_width, image, label_colors, class_labels)
+    return image
+
+if __name__ == '__main__':
+    app.run(debug=True)

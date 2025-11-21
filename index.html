@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMBEDDED NIGHT VISION SYSTEM FOR PEDESTRIAN DETECTION</title>
+    <style>
+        body {
+            background-image: url('background/image.jpeg'); /* Add the path to your background image */
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 {
+            font-size: 32px;
+            color: #ffcc00;
+        }
+        input {
+            padding: 10px;
+            margin: 10px 0;
+            width: 250px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #ffcc00;
+            border: none;
+            cursor: pointer;
+            color: black;
+            margin: 10px;
+        }
+        .hidden {
+            display: none;
+        }
+        .container {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: auto;
+        }
+        .top-right {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .logout-button {
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            color: white;
+            font-size: 24px;
+        }
+        .logout-button i {
+            font-size: 24px;
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+    <h1>EMBEDDED NIGHT VISION SYSTEM FOR PEDESTRIAN DETECTION</h1>
+
+    <!-- Logout Button -->
+    <div class="top-right">
+        <button class="logout-button" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> <!-- FontAwesome logout icon -->
+        </button>
+    </div>
+
+    <!-- Signup Section -->
+    <div id="signup" class="container">
+        <h2>Signup</h2>
+        <input type="text" id="firstName" placeholder="First Name" required>
+        <input type="text" id="lastName" placeholder="Last Name" required>
+        <input type="tel" id="phone" placeholder="Phone Number" required>
+        <input type="email" id="email" placeholder="Email ID" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button onclick="signup()">Signup</button>
+        <button onclick="showSignin()">Go to Signin</button>
+    </div>
+
+    <!-- Signin Section -->
+    <div id="signin" class="container hidden">
+        <h2>Sign In</h2>
+        <input type="email" id="signinEmail" placeholder="Email ID" required>
+        <input type="password" id="signinPassword" placeholder="Password" required>
+        <button onclick="signin()">Sign In</button>
+        <button onclick="showForgotPassword()">Forgot Password?</button>
+        <button onclick="showSignup()">Go to Signup</button>
+    </div>
+
+    <!-- Forgot Password Section -->
+    <div id="forgotPassword" class="container hidden">
+        <h2>Forgot Password</h2>
+        <input type="email" id="forgotEmail" placeholder="Enter your Email ID" required>
+        <button onclick="generateOTP()">Generate OTP</button>
+        <input type="text" id="otp" class="hidden" placeholder="Please enter the OTP here">
+        <button id="otpSubmit" class="hidden" onclick="validateOTP()">Submit OTP</button>
+        <button onclick="showSignin()">Go Back</button>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="container hidden">
+        <h2>Dashboard</h2>
+        <button onclick="document.getElementById('fileInput').click()">1. Upload Night Vision Image</button>
+        <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileUpload(event)">
+        <button onclick="Night Vision Pedestrian Detection using YOLOV2()">2. Pre-processing</button>
+        <button onclick="Night Vision Pedestrian Detection using HAAR + AdaBoost()">3. CNN</button>
+        <button onclick="Exit()">4. Predicted Pedestrian</button><br> 
+    </div>
+
+    <script>
+        let userData = {}; // In-memory storage, replace with a database in production
+        let generatedOTP;
+
+        function signup() {
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Validate that all fields are filled
+            if (firstName && lastName && phone && email && password) {
+                userData[email] = { firstName, lastName, phone, password };
+                alert('Signup successful! Please sign in.');
+                showSignin();
+            } else {
+                alert('Please fill in all fields.');
+            }
+        }
+
+        function signin() {
+            const email = document.getElementById('signinEmail').value;
+            const password = document.getElementById('signinPassword').value;
+
+            if (userData[email] && userData[email].password === password) {
+                alert('Sign in successful!');
+                showDashboard();
+            } else {
+                alert('Invalid email or password.');
+            }
+        }
+
+        function showForgotPassword() {
+            document.getElementById('signin').classList.add('hidden');
+            document.getElementById('forgotPassword').classList.remove('hidden');
+        }
+
+        function generateOTP() {
+            const email = document.getElementById('forgotEmail').value;
+
+            if (userData[email]) {
+                generatedOTP = Math.floor(1000 + Math.random() * 9000); // Generate a 4-digit OTP
+                console.log('Generated OTP:', generatedOTP); // In production, send this OTP via email
+                alert('OTP generated. Please check the terminal and enter the OTP.');
+                document.getElementById('otp').classList.remove('hidden');
+                document.getElementById('otpSubmit').classList.remove('hidden');
+            } else {
+                alert('Email not found.');
+            }
+        }
+
+        function validateOTP() {
+            const enteredOTP = document.getElementById('otp').value;
+
+            if (parseInt(enteredOTP) === generatedOTP) {
+                alert('OTP verified successfully! You can now reset your password.');
+                showDashboard();
+            } else {
+                alert('Invalid OTP. Please try again.');
+            }
+        }
+
+        function showSignup() {
+            document.getElementById('signup').classList.remove('hidden');
+            document.getElementById('signin').classList.add('hidden');
+            document.getElementById('forgotPassword').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showSignin() {
+            document.getElementById('signin').classList.remove('hidden');
+            document.getElementById('signup').classList.add('hidden');
+            document.getElementById('forgotPassword').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('signin').classList.add('hidden');
+            document.getElementById('signup').classList.add('hidden');
+            document.getElementById('forgotPassword').classList.add('hidden');
+        }
+
+        function logout() {
+            alert('You have logged out.');
+            showSignin();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                alert('You have selected: ' + file.name);
+                // Implement file handling and uploading logic here
+            } else {
+                alert('No file selected.');
+            }
+        }
+    </script>
+
+    <!-- FontAwesome for logout icon -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</body>
+</html>
